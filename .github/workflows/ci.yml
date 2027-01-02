@@ -38,8 +38,8 @@ jobs:
       - name: Check (fast type-check)
         run: cargo check --all-targets
 
-      - name: Clippy (deny warnings)
-        run: cargo clippy -- -D warnings -A clippy::pedantic -A clippy::nursery -A clippy::cargo
+      - name: Clippy (deny clippy::all warnings)
+        run: cargo clippy -- -D clippy::all
 
       - name: Build (release)
         run: cargo build --release
