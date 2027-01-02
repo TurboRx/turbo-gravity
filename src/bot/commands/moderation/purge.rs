@@ -53,7 +53,9 @@ pub async fn purge(
 
     if count == 1 {
         // Bulk delete requires ≥2; fall back to single delete
-        eligible[0].delete(ctx.http()).await?;
+        ctx.channel_id()
+            .delete_message(ctx.http(), eligible[0])
+            .await?;
     } else {
         ctx.channel_id().delete_messages(ctx, &eligible).await?;
     }

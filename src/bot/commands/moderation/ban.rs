@@ -59,7 +59,8 @@ pub async fn ban(
         }
 
         // Also ensure the bot's top role is above the target's top role.
-        if let Ok(bot_member) = guild_id.member(ctx, ctx.cache().current_user().id).await {
+        let bot_id = ctx.cache().current_user().id;
+        if let Ok(bot_member) = guild_id.member(ctx, bot_id).await {
             let bot_top = bot_member
                 .roles(ctx)
                 .map_or(0, |roles| roles.iter().map(|r| r.position).max().unwrap_or(0));

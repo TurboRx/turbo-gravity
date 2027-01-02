@@ -1,6 +1,6 @@
 use crate::bot::{Context, Error};
 use poise::serenity_prelude as serenity;
-use rand::seq::IndexedRandom;
+use rand::RngExt;
 
 /// Host a giveaway in this channel
 #[poise::command(
