@@ -710,8 +710,9 @@ async fn config_restore(mut multipart: Multipart) -> Response {
         let entry_index = (0..archive.len()).find(|&i| {
             archive
                 .by_index(i)
-                .map(|f| {
-                    let name = f.name().to_lowercase();
+                .ok()
+                .and_then(|f| f.name().ok().map(|n| n.to_lowercase()))
+                .is_some_and(|name| {
                     // Reject entries with traversal components
                     if name.contains("..") {
                         return false;
@@ -720,7 +721,6 @@ async fn config_restore(mut multipart: Multipart) -> Response {
                         || name.ends_with("/config.toml")
                         || name.ends_with("\\config.toml")
                 })
-                .unwrap_or(false)
         });
 
         let entry_index = entry_index.ok_or_else(|| {

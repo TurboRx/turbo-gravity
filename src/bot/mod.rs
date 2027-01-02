@@ -89,23 +89,23 @@ async fn run_client(state: SharedState) -> anyhow::Result<()> {
                         // `is_new == Some(true)` distinguishes a genuine join from the
                         // GUILD_CREATE bursts that Discord sends when the bot reconnects
                         // (those have `is_new == Some(false)` when the cache is active).
-                        serenity::FullEvent::GuildCreate { is_new, .. } => {
-                            if *is_new == Some(true) {
-                                data.guild_count.fetch_add(1, Ordering::Relaxed);
-                            }
+                        serenity::FullEvent::GuildCreate { is_new, .. }
+                            if *is_new == Some(true) =>
+                        {
+                            data.guild_count.fetch_add(1, Ordering::Relaxed);
                         }
                         // Bot left / was kicked from a guild — decrement the counter.
                         // `incomplete.unavailable == true` means a temporary Discord
                         // outage, not a leave; we ignore those to avoid drift.
-                        serenity::FullEvent::GuildDelete { incomplete, .. } => {
-                            if !incomplete.unavailable {
-                                // Saturating-sub: never let the counter wrap below 0.
-                                let _ = data.guild_count.fetch_update(
-                                    Ordering::Relaxed,
-                                    Ordering::Relaxed,
-                                    |v| v.checked_sub(1),
-                                );
-                            }
+                        serenity::FullEvent::GuildDelete { incomplete, .. }
+                            if !incomplete.unavailable =>
+                        {
+                            // Saturating-sub: never let the counter wrap below 0.
+                            let _ = data.guild_count.fetch_update(
+                                Ordering::Relaxed,
+                                Ordering::Relaxed,
+                                |v| v.checked_sub(1),
+                            );
                         }
                         // Handle new messages for auto-moderation
                         serenity::FullEvent::Message { new_message } => {

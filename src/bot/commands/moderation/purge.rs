@@ -29,7 +29,7 @@ pub async fn purge(
         .iter()
         .filter(|m| {
             // Apply optional user filter
-            let user_ok = user.as_ref().map_or(true, |u| m.author.id == u.id);
+            let user_ok = user.as_ref().is_none_or(|u| m.author.id == u.id);
             // Apply age filter
             let age_ok = m.timestamp.unix_timestamp() > cutoff.timestamp();
             user_ok && age_ok
@@ -53,7 +53,9 @@ pub async fn purge(
 
     if count == 1 {
         // Bulk delete requires ≥2; fall back to single delete
-        eligible[0].delete(ctx.http()).await?;
+        ctx.channel_id()
+            .delete_message(ctx.http(), eligible[0])
+            .await?;
     } else {
         ctx.channel_id().delete_messages(ctx, &eligible).await?;
     }

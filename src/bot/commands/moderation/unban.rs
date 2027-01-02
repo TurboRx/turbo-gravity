@@ -35,9 +35,9 @@ pub async fn unban(
 
     // Look up the specific ban entry directly instead of fetching all bans
     // (fetching all bans silently fails on servers with > 1000 bans).
-    let ban = match guild_id.ban(ctx, uid).await {
-        Ok(b) => b,
-        Err(_) => {
+    let ban = match guild_id.get_ban(ctx, uid).await {
+        Ok(Some(b)) => b,
+        Ok(None) | Err(_) => {
             ctx.say("That user is not banned on this server.").await?;
             return Ok(());
         }

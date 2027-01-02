@@ -1,6 +1,6 @@
 use crate::bot::{Context, Error};
 use poise::serenity_prelude as serenity;
-use rand::seq::IndexedRandom;
+use rand::RngExt;
 
 /// Host a giveaway in this channel
 #[poise::command(
@@ -77,18 +77,21 @@ pub async fn giveaway(
             .filter(|u| !u.bot && u.id != bot_id)
             .collect();
 
-        // Pick winners
-        let mut rng = rand::rng();
-        let mut picked: Vec<String> = Vec::new();
-        let num_winners = usize::from(winners).min(eligible.len());
-        for _ in 0..num_winners {
-            if eligible.is_empty() {
-                break;
+        // Pick winners (scope rng so it is dropped before the next await)
+        let picked: Vec<String> = {
+            let mut rng = rand::rng();
+            let mut picked: Vec<String> = Vec::new();
+            let num_winners = usize::from(winners).min(eligible.len());
+            for _ in 0..num_winners {
+                if eligible.is_empty() {
+                    break;
+                }
+                let idx = (rng.random_range(0_u32..eligible.len() as u32)) as usize;
+                let winner = eligible.remove(idx);
+                picked.push(format!("<@{}>", winner.id));
             }
-            let idx = (rng.random_range(0_u32..eligible.len() as u32)) as usize;
-            let winner = eligible.remove(idx);
-            picked.push(format!("<@{}>", winner.id));
-        }
+            picked
+        };
 
         let result_embed = serenity::CreateEmbed::new()
             .title("🎉 Giveaway Ended!")
