@@ -29,7 +29,7 @@ pub async fn purge(
         .iter()
         .filter(|m| {
             // Apply optional user filter
-            let user_ok = user.as_ref().map_or(true, |u| m.author.id == u.id);
+            let user_ok = user.as_ref().is_none_or(|u| m.author.id == u.id);
             // Apply age filter
             let age_ok = m.timestamp.unix_timestamp() > cutoff.timestamp();
             user_ok && age_ok
